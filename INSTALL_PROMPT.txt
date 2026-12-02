@@ -105,7 +105,6 @@ git clone "https://github.com/pyang5166/gbro-collage-broll.git" "<DOSSIER_CLAUDE
 git clone "https://github.com/feitangyuan/onetake.git" "<DOSSIER_CLAUDE>/skills/onetake"
 git clone "https://github.com/Ruiqi-Yan/HumanizeCode.git" "<DOSSIER_CLAUDE>/skills/humanize-code"
 Licence : onetake est sous licence PolyForm Noncommercial, usage non commercial uniquement. Préviens l'utilisateur avant de le cloner.
-Le skill agent-reach vient du projet Panniantong/Agent-Reach, qui l'installe avec son propre outil. Propose-le seulement comme option, en renvoyant à la doc officielle du projet.
 Les autres skills de la ligne "manuels" de skills.txt n'ont pas de source publique connue. Pour chacun, cherche sur le web une source officielle (dépôt GitHub de l'auteur). Présente les sources trouvées dans un seul AskUserQuestion à choix multiple, et n'installe que celles que l'utilisateur coche. N'installe jamais un skill depuis une source non officielle ou douteuse.
 </skills_manuels>
 
