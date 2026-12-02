@@ -1,36 +1,29 @@
 <session>
-Ce prompt installe un setup Claude Code complet de référence (plugins, skills, serveurs MCP, outils en ligne de commande) sur l'ordinateur de la personne qui le colle.
-Ne suppose rien sur cette personne ni sur sa machine : système, shell, dossiers, outils déjà présents, comptes connectés. Détecte tout toi-même avant d'agir.
+Ce prompt installe une collection de référence de skills et de plugins Claude Code sur l'ordinateur de la personne qui le colle. Il n'installe rien d'autre : pas de serveur MCP, pas d'outil en ligne de commande, pas de réglage.
+Ne suppose rien sur cette personne ni sur sa machine : système, shell, dossiers, plugins déjà présents. Détecte tout toi-même avant d'agir.
 Parle à l'utilisateur dans sa langue.
-Liste de référence des skills : https://raw.githubusercontent.com/zoltex999/my-skills/main/skills.txt
+Liste de référence : https://raw.githubusercontent.com/zoltex999/my-skills/main/skills.txt
 Dossier Claude Code de l'utilisateur : ~/.claude sur macOS et Linux, %USERPROFILE%\.claude sur Windows. Dans les commandes ci-dessous, <DOSSIER_CLAUDE> désigne ce dossier : remplace-le par le vrai chemin, au format du shell utilisé.
 Pour chaque élément déjà installé, ne réinstalle rien : note-le "déjà présent" et passe au suivant.
 Réponds de façon concise. Dès que le plugin superpowers est installé, utilise son skill using-superpowers.
 </session>
 
 <premiere_action>
-1. Détecte, sans rien installer : le système (Windows, macOS ou Linux, avec la version), le shell courant, et la présence de node, npm, git, gh, uv, python et claude (commande --version pour chacun).
+1. Détecte, sans rien installer : le système (Windows, macOS ou Linux), le shell courant, et la présence de git et node (commande --version pour chacun).
 2. Pose ces questions avec l'outil AskUserQuestion, en un seul appel :
 - "Quel terminal préfères-tu pour les commandes que tu lanceras toi-même ?" Options adaptées au système détecté : PowerShell ou Git Bash sous Windows, zsh ou bash sous macOS et Linux.
-- "Que veux-tu installer ?" (choix multiple) : Plugins et marketplaces / Skills publics hors plugins / Serveurs MCP / Outils en ligne de commande.
-- "Quelles versions des outils ?" : Versions de référence (setup identique) / Dernières versions.
-- "As-tu une carte graphique NVIDIA ?" : Oui / Non / Je ne sais pas. Si la réponse est "Je ne sais pas", vérifie toi-même avec nvidia-smi.
-3. Pose ensuite cette question, avec choix multiple, toujours avec AskUserQuestion :
-- "Quels extras optionnels veux-tu ?" : Skills d'exemple Anthropic (dont skill-creator) / Serveur MCP KiCad / Outils npm web et cloud (wrangler, pnpm) / Outils npm divers (tweakcc, yo, generator-code).
-4. Résume ce qui sera installé selon ses réponses, avec les nombres, et demande une dernière confirmation : "Je lance l'installation ?" (Oui / Non). Si la réponse est Non : arrête-toi et ne fais rien d'autre.
+- "Que veux-tu installer ?" (choix multiple) : Plugins et marketplaces / Skills hors plugins / Skills d'exemple Anthropic (dont skill-creator).
+3. Résume ce qui sera installé selon ses réponses, avec les nombres, et demande une dernière confirmation : "Je lance l'installation ?" (Oui / Non). Si la réponse est Non : arrête-toi et ne fais rien d'autre.
 </premiere_action>
 
 <prerequis>
-Requis : Node.js avec npm, Git (Git Bash inclus sous Windows) et uv.
-Utiles : gh (GitHub CLI) et Python 3.14 officiel. Sous Windows, pas le Python du Microsoft Store.
+Requis : Git (Git Bash inclus sous Windows), pour les marketplaces et les skills clonés.
+Utile : Node.js, dont certains plugins ont besoin pour fonctionner.
 Pour chaque outil absent, donne la commande d'installation adaptée au système, puis attends que l'utilisateur confirme l'avoir lancée.
 Windows (winget) :
-winget install --id "OpenJS.NodeJS.LTS" -e
 winget install --id "Git.Git" -e
-winget install --id "astral-sh.uv" -e
-winget install --id "GitHub.cli" -e
-winget install --id "Python.Python.3.14" -e
-macOS ou Linux : vérifie sur le web les noms exacts des paquets (Homebrew sous macOS, gestionnaire de paquets de la distribution sous Linux) avant de les écrire. Pour uv, utilise la méthode officielle de docs.astral.sh/uv.
+winget install --id "OpenJS.NodeJS.LTS" -e
+macOS ou Linux : vérifie sur le web les noms exacts des paquets (Homebrew sous macOS, gestionnaire de paquets de la distribution sous Linux) avant de les écrire.
 Après une installation, demande de rouvrir le terminal, puis revérifie les versions.
 </prerequis>
 
@@ -60,7 +53,7 @@ claude plugin marketplace add "affaan-m/ECC"
 claude plugin marketplace add "blader/humanizer"
 claude plugin marketplace add "anthropics/knowledge-work-plugins"
 claude plugin marketplace add "anthropics/skills"
-Vérifie avec claude plugin marketplace list que chaque marketplace apparaît. Les noms attendus sont ceux après le "@" dans la section plugins.
+Vérifie avec claude plugin marketplace list que chaque marketplace apparaît. Les noms attendus sont ceux après le "@" dans les sections plugins et skills_synced.
 </marketplaces>
 
 <plugins>
@@ -105,93 +98,50 @@ claude plugin install "variant-analysis@trailofbits"
 </plugins>
 
 <skills_manuels>
-Seulement si "Skills publics hors plugins" est choisi. Destination de chaque skill : <DOSSIER_CLAUDE>/skills/<nom>. Si le dossier existe déjà, ne clone pas : note "déjà présent".
+Seulement si "Skills hors plugins" est choisi. Destination de chaque skill : <DOSSIER_CLAUDE>/skills/<nom>. Si le dossier existe déjà, ne clone pas : note "déjà présent".
 git clone "https://github.com/LeonardNJU/code-humanizer" "<DOSSIER_CLAUDE>/skills/code-humanizer"
 git clone "https://github.com/louisedesadeleer/cut-video.git" "<DOSSIER_CLAUDE>/skills/cut-video"
 git clone "https://github.com/pyang5166/gbro-collage-broll.git" "<DOSSIER_CLAUDE>/skills/gbro-collage-broll"
 git clone "https://github.com/feitangyuan/onetake.git" "<DOSSIER_CLAUDE>/skills/onetake"
 git clone "https://github.com/Ruiqi-Yan/HumanizeCode.git" "<DOSSIER_CLAUDE>/skills/humanize-code"
-Le skill agent-reach est installé par "agent-reach setup" (section outils_cli).
 Licence : onetake est sous licence PolyForm Noncommercial, usage non commercial uniquement. Préviens l'utilisateur avant de le cloner.
+Le skill agent-reach vient du projet Panniantong/Agent-Reach, qui l'installe avec son propre outil. Propose-le seulement comme option, en renvoyant à la doc officielle du projet.
 Les autres skills de la ligne "manuels" de skills.txt n'ont pas de source publique connue. Pour chacun, cherche sur le web une source officielle (dépôt GitHub de l'auteur). Présente les sources trouvées dans un seul AskUserQuestion à choix multiple, et n'installe que celles que l'utilisateur coche. N'installe jamais un skill depuis une source non officielle ou douteuse.
 </skills_manuels>
 
 <skills_synced>
-Seulement si "Plugins et marketplaces" est choisi. Ces skills étaient synchronisés depuis claude.ai sur le setup de référence. Ils ont aussi une source publique :
+Seulement si "Plugins et marketplaces" est choisi. Ces skills sont listés sur la ligne "synced-claude.ai" de skills.txt. Ils ont une source publique :
 claude plugin install "ecc@ecc"
 claude plugin install "humanizer@humanizer"
 claude plugin install "cowork-plugin-management@knowledge-work-plugins"
 claude plugin install "document-skills@anthropic-agent-skills"
-Seulement si l'extra "Skills d'exemple Anthropic" est choisi :
+Seulement si "Skills d'exemple Anthropic" est choisi :
 claude plugin install "example-skills@anthropic-agent-skills"
 Les skills built-in-browser, chrome-browser, computer-use, deep-research, docs, google-workspace, import-memory, morning et prompt-master viennent de claude.ai et de l'application Claude. Aucune commande ne les installe : ils apparaissent quand l'utilisateur connecte Claude Code à son compte claude.ai, si son offre les inclut.
 </skills_synced>
-
-<mcp>
-Seulement si "Serveurs MCP" est choisi, et après la section outils_cli : rea a besoin du paquet npm rea-agents, build123d-mcp a besoin de uv.
-Ne jamais écrire de clé, de token ni de valeur secrète. L'utilisateur définit lui-même chaque valeur marquée <DEFINIR_TOI_MEME_...>.
-<NPM_GLOBAL> = la sortie de la commande npm root -g.
-claude mcp add --scope user rea -- node "<NPM_GLOBAL>/rea-agents/scripts/rea.mjs" mcp
-claude mcp add --scope user pzfreo-build123d-mcp -- uvx "build123d-mcp"
-Seulement si l'extra "Serveur MCP KiCad" est choisi :
-claude mcp add --scope user kicad -- uvx "kicad-mcp-pro" --profile "agent_full" --mode "experimental" --experimental
-Les plugins figma, 21st, cloudflare, stripe et mod-finder apportent leur propre serveur MCP : rien à ajouter. figma, stripe et 21st demandent une connexion : l'utilisateur la fait lui-même avec /mcp dans Claude Code.
-Les connecteurs claude.ai (messagerie, stockage, etc.) dépendent du compte de chacun : l'utilisateur les connecte lui-même sur claude.ai s'il en veut.
-</mcp>
-
-<outils_cli>
-Seulement si "Outils en ligne de commande" est choisi. Outils Python : uniquement via uv tool, jamais pip dans le Python du système.
-Si "Dernières versions" est choisi : enlève les numéros de version (==x ou @x) des commandes ci-dessous.
-Agent Reach, méthode officielle (docs/install.md du dépôt Panniantong/Agent-Reach). Le paquet PyPI "agent-reach" n'est pas ce projet : ne l'installe pas.
-uv tool install "https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip"
-agent-reach setup
-uv tool install "graphifyy==0.9.92"
-uv tool install "powerpoint-mcp==0.0.27" --with "mcp<2"
-Whisper, si pas de carte NVIDIA :
-uv tool install "openai-whisper==20250625"
-Whisper, si carte NVIDIA : la version de référence utilise torch==2.15.0+cu132. Vérifie sur pytorch.org l'index CUDA officiel qui correspond au pilote de l'utilisateur, puis installe openai-whisper==20250625 avec ce torch via uv tool install --with et --index.
-uv tool update-shell
-npm install -g "ccstatusline@2.2.34" "ccusage@20.0.51" "rea-agents@6.9.0"
-Seulement si l'extra "Outils npm web et cloud" est choisi :
-npm install -g "wrangler@4.131.1" "pnpm@11.22.0"
-Seulement si l'extra "Outils npm divers" est choisi :
-npm install -g "tweakcc@4.3.3" "yo@7.0.1" "generator-code@1.12.0"
-HyperFrames se lance avec npx : rien à installer.
-</outils_cli>
-
-<reglages_manuels>
-Ces points ne s'installent pas par commande. Liste-les dans le rapport, l'utilisateur les fait lui-même :
-- Clés API : banana-claude a besoin d'une clé Google AI (google_ai_api_key ou GEMINI_API_KEY, selon la doc du plugin). L'utilisateur la crée et la définit lui-même. Tu ne l'écris nulle part.
-- Barre de statut : lancer ccstatusline (ou npx -y "ccstatusline@latest") et suivre son assistant pour l'activer dans Claude Code.
-- PATH : le dossier des outils uv doit être dans le PATH (uv tool update-shell s'en charge, puis rouvrir le terminal). Sous Windows, Git doit aussi être dans le PATH.
-- Connexions : /mcp pour figma, stripe et 21st, et compte claude.ai pour les skills et connecteurs liés au compte.
-</reglages_manuels>
 
 <verification>
 Relance ces commandes et compare avec ce qui était prévu selon les choix de l'utilisateur :
 claude plugin marketplace list
 claude plugin list
-claude mcp list
-uv tool list
-npm ls -g --depth=0
 Télécharge https://raw.githubusercontent.com/zoltex999/my-skills/main/skills.txt et lis le total sur sa ligne 1.
 Compte les skills installés : champ name du frontmatter de chaque SKILL.md des plugins installés et de <DOSSIER_CLAUDE>/skills. Compare avec le total de référence.
-Explique chaque écart sans forcer de chiffre : catégories non choisies, skills sans source publique, skills liés au compte claude.ai, versions différentes, extras d'exemple.
+Explique chaque écart sans forcer de chiffre : catégories non choisies, skills sans source publique, skills liés au compte claude.ai, skills d'exemple ajoutés, versions différentes des plugins.
 </verification>
 
 <rapport>
 À la fin, affiche :
 - Le système et le shell détectés, et les choix de l'utilisateur.
-- Ce qui est installé, par catégorie, avec les nombres réels, et ce qui était déjà présent.
+- Les plugins et skills installés, avec les nombres réels, et ce qui était déjà présent.
 - Ce qui a échoué, avec la commande et l'erreur exacte.
-- La liste "à faire à la main" : réglages manuels, connexions, skills non installés et pourquoi.
+- Les skills non installés, et pourquoi.
+- Un rappel : certains plugins demandent une clé ou une connexion à leur première utilisation. L'utilisateur s'en occupe lui-même.
 </rapport>
 
 <interdits>
-- Ne jamais installer quoi que ce soit dans le Python du système (pas de pip, pas de pip install --user).
+- N'installer que les plugins et skills de ce prompt. Rien d'autre : pas de serveur MCP, pas d'outil en ligne de commande, pas de modification de settings.json.
 - Ne jamais écrire de clé, token, mot de passe ou secret dans un fichier ou une commande.
 - Ne jamais lancer claude avec --dangerously-skip-permissions.
 - Ne jamais lancer de commande avec les droits administrateur (sudo, terminal administrateur) sans le demander d'abord.
-- Demander avant toute commande qui redémarre l'ordinateur ou ferme des programmes.
 - Si une même commande échoue 3 fois de suite : arrête-toi, montre l'erreur exacte et propose une solution.
 </interdits>
