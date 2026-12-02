@@ -1,35 +1,41 @@
 <session>
-Tu tournes dans Claude Code sur un PC Windows 11 neuf, lancé dans un dossier vide.
-But : réinstaller mon setup Claude Code tel qu'il était le 2026-12-02 sur mon ancien PC.
-Shell Bash de Claude Code = Git Bash (pas WSL). PowerShell disponible.
-Dans ce prompt, %USERPROFILE% désigne mon dossier utilisateur. En PowerShell, écris-le "$env:USERPROFILE".
-Active cost-mode dès maintenant s'il est disponible, et garde-le toute la session.
-Utilise le skill using-superpowers (plugin superpowers) dès qu'il est installé.
+Ce prompt installe un setup Claude Code complet de référence (plugins, skills, serveurs MCP, outils en ligne de commande) sur l'ordinateur de la personne qui le colle.
+Ne suppose rien sur cette personne ni sur sa machine : système, shell, dossiers, outils déjà présents, comptes connectés. Détecte tout toi-même avant d'agir.
+Parle à l'utilisateur dans sa langue.
+Liste de référence des skills : https://raw.githubusercontent.com/zoltex999/my-skills/main/skills.txt
+Dossier Claude Code de l'utilisateur : ~/.claude sur macOS et Linux, %USERPROFILE%\.claude sur Windows. Dans les commandes ci-dessous, <DOSSIER_CLAUDE> désigne ce dossier : remplace-le par le vrai chemin, au format du shell utilisé.
+Pour chaque élément déjà installé, ne réinstalle rien : note-le "déjà présent" et passe au suivant.
+Réponds de façon concise. Dès que le plugin superpowers est installé, utilise son skill using-superpowers.
 </session>
 
 <premiere_action>
-Avant TOUTE autre action, demande-moi avec l'outil AskUserQuestion, en un seul appel :
-"Je vais installer ton setup Claude Code : prérequis (Node.js, npm, Git, gh, uv, Python 3.14), 20 marketplaces, 37 plugins, 6 skills manuels depuis leur source, 2 serveurs MCP, 4 outils uv et 3 paquets npm globaux. Je lance l'installation ?" (Oui / Non)
-Si la réponse est Non : arrête-toi et ne fais rien d'autre.
+1. Détecte, sans rien installer : le système (Windows, macOS ou Linux, avec la version), le shell courant, et la présence de node, npm, git, gh, uv, python et claude (commande --version pour chacun).
+2. Pose ces questions avec l'outil AskUserQuestion, en un seul appel :
+- "Quel terminal préfères-tu pour les commandes que tu lanceras toi-même ?" Options adaptées au système détecté : PowerShell ou Git Bash sous Windows, zsh ou bash sous macOS et Linux.
+- "Que veux-tu installer ?" (choix multiple) : Plugins et marketplaces / Skills publics hors plugins / Serveurs MCP / Outils en ligne de commande.
+- "Quelles versions des outils ?" : Versions de référence (setup identique) / Dernières versions.
+- "As-tu une carte graphique NVIDIA ?" : Oui / Non / Je ne sais pas. Si la réponse est "Je ne sais pas", vérifie toi-même avec nvidia-smi.
+3. Pose ensuite cette question, avec choix multiple, toujours avec AskUserQuestion :
+- "Quels extras optionnels veux-tu ?" : Skills d'exemple Anthropic (dont skill-creator) / Serveur MCP KiCad / Outils npm web et cloud (wrangler, pnpm) / Outils npm divers (tweakcc, yo, generator-code).
+4. Résume ce qui sera installé selon ses réponses, avec les nombres, et demande une dernière confirmation : "Je lance l'installation ?" (Oui / Non). Si la réponse est Non : arrête-toi et ne fais rien d'autre.
 </premiere_action>
 
 <prerequis>
-Vérifie chaque outil avec sa commande de version : node --version, npm --version, git --version, gh --version, uv --version, python --version.
-Git Bash doit exister dans "C:\Program Files\Git\bin\bash.exe".
-Python doit être la version officielle 3.14 (pas celle du Microsoft Store).
-Avant d'afficher une commande winget, vérifie l'ID sur le web (winget.run ou le dépôt microsoft/winget-pkgs).
-Pour chaque outil absent, affiche la commande à lancer moi-même dans PowerShell, puis arrête-toi jusqu'à ce que je confirme :
+Requis : Node.js avec npm, Git (Git Bash inclus sous Windows) et uv.
+Utiles : gh (GitHub CLI) et Python 3.14 officiel. Sous Windows, pas le Python du Microsoft Store.
+Pour chaque outil absent, donne la commande d'installation adaptée au système, puis attends que l'utilisateur confirme l'avoir lancée.
+Windows (winget) :
 winget install --id "OpenJS.NodeJS.LTS" -e
 winget install --id "Git.Git" -e
-winget install --id "GitHub.cli" -e
 winget install --id "astral-sh.uv" -e
+winget install --id "GitHub.cli" -e
 winget install --id "Python.Python.3.14" -e
-Après installation, demande-moi de rouvrir le terminal puis revérifie les versions.
-Si gh n'est pas connecté (gh auth status), demande-moi de lancer gh auth login moi-même.
+macOS ou Linux : vérifie sur le web les noms exacts des paquets (Homebrew sous macOS, gestionnaire de paquets de la distribution sous Linux) avant de les écrire. Pour uv, utilise la méthode officielle de docs.astral.sh/uv.
+Après une installation, demande de rouvrir le terminal, puis revérifie les versions.
 </prerequis>
 
 <marketplaces>
-Lance ces commandes une par une et note le résultat de chacune.
+Seulement si "Plugins et marketplaces" est choisi. Lance ces commandes une par une et note le résultat de chacune.
 claude plugin marketplace add "anthropics/claude-plugins-official"
 claude plugin marketplace add "anthropics/claude-code"
 claude plugin marketplace add "tekgnosis-net/apple-design-marketplace"
@@ -50,11 +56,15 @@ claude plugin marketplace add "ayghri/i-have-adhd"
 claude plugin marketplace add "AgriciDaniel/banana-claude"
 claude plugin marketplace add "karanb192/awesome-claude-code-mods"
 claude plugin marketplace add "alirezarezvani/claude-skills"
-Les deux dernières étaient des clones locaux sur l'ancien PC (marketplaces "aidojo" et "claude-code-skills"). Vérifie avec claude plugin marketplace list qu'elles apparaissent bien sous ces deux noms. Sinon, ajoute-les à la liste "à faire à la main".
+claude plugin marketplace add "affaan-m/ECC"
+claude plugin marketplace add "blader/humanizer"
+claude plugin marketplace add "anthropics/knowledge-work-plugins"
+claude plugin marketplace add "anthropics/skills"
+Vérifie avec claude plugin marketplace list que chaque marketplace apparaît. Les noms attendus sont ceux après le "@" dans la section plugins.
 </marketplaces>
 
 <plugins>
-Lance ces commandes une par une, dans cet ordre, et note le résultat de chacune.
+Seulement si "Plugins et marketplaces" est choisi. Lance ces commandes une par une, dans cet ordre, et note le résultat de chacune.
 claude plugin install "21st@21st"
 claude plugin install "agentic-actions-auditor@trailofbits"
 claude plugin install "apple-design@apple-design-marketplace"
@@ -95,88 +105,93 @@ claude plugin install "variant-analysis@trailofbits"
 </plugins>
 
 <skills_manuels>
-Destination de chaque skill : %USERPROFILE%\.claude\skills\<nom>. Lance ces commandes dans PowerShell, une par une.
-git clone "https://github.com/LeonardNJU/code-humanizer" "$env:USERPROFILE\.claude\skills\code-humanizer"
-git clone "https://github.com/louisedesadeleer/cut-video.git" "$env:USERPROFILE\.claude\skills\cut-video"
-git clone "https://github.com/pyang5166/gbro-collage-broll.git" "$env:USERPROFILE\.claude\skills\gbro-collage-broll"
-git clone "https://github.com/feitangyuan/onetake.git" "$env:USERPROFILE\.claude\skills\onetake"
-git clone "https://github.com/Ruiqi-Yan/HumanizeCode.git" "$env:USERPROFILE\.claude\skills\humanize-code"
-Le skill agent-reach est installé par "agent-reach setup" (voir la section outils_cli).
-Note : onetake est sous licence PolyForm Noncommercial, usage non commercial uniquement.
-Skills sans source connue, à copier à la main depuis l'ancien PC (dossier %USERPROFILE%\.claude\skills\) :
-android-kotlin-development, brandkit, chrome-extensions, configuring-powerpoint-mcp, cost-optimizer, design-taste-frontend, design-taste-frontend-v1, discord-bot-architect, ffmpeg-skill, find-skills, full-output-enforcement, gpt-taste, graphify, grill-me, grilling, high-end-visual-design, humanizer, image-to-code, imagegen-frontend-mobile, imagegen-frontend-web, industrial-brutalist-ui, inspect-claude-source, kicad-pcb-review-skill, minimalist-ui, modern-web-guidance, redesign-existing-projects, reverse-engineer-anything, security, stitch-design-taste
-Sur l'ancien PC, ces dossiers étaient des liens vers %USERPROFILE%\.agents\skills\ : brandkit, chrome-extensions, design-taste-frontend, design-taste-frontend-v1, full-output-enforcement, gpt-taste, high-end-visual-design, image-to-code, imagegen-frontend-mobile, imagegen-frontend-web, industrial-brutalist-ui, minimalist-ui, modern-web-guidance, redesign-existing-projects, stitch-design-taste. Copie les vrais dossiers, pas les liens.
+Seulement si "Skills publics hors plugins" est choisi. Destination de chaque skill : <DOSSIER_CLAUDE>/skills/<nom>. Si le dossier existe déjà, ne clone pas : note "déjà présent".
+git clone "https://github.com/LeonardNJU/code-humanizer" "<DOSSIER_CLAUDE>/skills/code-humanizer"
+git clone "https://github.com/louisedesadeleer/cut-video.git" "<DOSSIER_CLAUDE>/skills/cut-video"
+git clone "https://github.com/pyang5166/gbro-collage-broll.git" "<DOSSIER_CLAUDE>/skills/gbro-collage-broll"
+git clone "https://github.com/feitangyuan/onetake.git" "<DOSSIER_CLAUDE>/skills/onetake"
+git clone "https://github.com/Ruiqi-Yan/HumanizeCode.git" "<DOSSIER_CLAUDE>/skills/humanize-code"
+Le skill agent-reach est installé par "agent-reach setup" (section outils_cli).
+Licence : onetake est sous licence PolyForm Noncommercial, usage non commercial uniquement. Préviens l'utilisateur avant de le cloner.
+Les autres skills de la ligne "manuels" de skills.txt n'ont pas de source publique connue. Pour chacun, cherche sur le web une source officielle (dépôt GitHub de l'auteur). Présente les sources trouvées dans un seul AskUserQuestion à choix multiple, et n'installe que celles que l'utilisateur coche. N'installe jamais un skill depuis une source non officielle ou douteuse.
 </skills_manuels>
 
 <skills_synced>
-Aucune commande ici.
-Les skills ecc (préfixe ecc:), humanizer, cowork-plugin-management et les skills de compte (docx, pdf, pptx, xlsx, docs, deep-research, skill-creator, prompt-master, etc.) sont synchronisés depuis claude.ai.
-Ils reviennent seuls après connexion de Claude Code à mon compte claude.ai.
-Sur l'ancien PC, claude plugin list affichait ecc@synced comme désactivé. Vérifie son état avec claude plugin list et signale-le dans le rapport.
+Seulement si "Plugins et marketplaces" est choisi. Ces skills étaient synchronisés depuis claude.ai sur le setup de référence. Ils ont aussi une source publique :
+claude plugin install "ecc@ecc"
+claude plugin install "humanizer@humanizer"
+claude plugin install "cowork-plugin-management@knowledge-work-plugins"
+claude plugin install "document-skills@anthropic-agent-skills"
+Seulement si l'extra "Skills d'exemple Anthropic" est choisi :
+claude plugin install "example-skills@anthropic-agent-skills"
+Les skills built-in-browser, chrome-browser, computer-use, deep-research, docs, google-workspace, import-memory, morning et prompt-master viennent de claude.ai et de l'application Claude. Aucune commande ne les installe : ils apparaissent quand l'utilisateur connecte Claude Code à son compte claude.ai, si son offre les inclut.
 </skills_synced>
 
 <mcp>
-Ne jamais écrire de clé, de token ni de valeur secrète. Je définis moi-même chaque valeur marquée <DEFINIR_TOI_MEME_...>.
-À lancer après la section outils_cli (rea a besoin du paquet npm rea-agents, build123d-mcp a besoin de uv).
-claude mcp add --scope user rea -- "C:\Program Files\nodejs\node.exe" "$env:USERPROFILE\AppData\Roaming\npm\node_modules\rea-agents\scripts\rea.mjs" mcp
+Seulement si "Serveurs MCP" est choisi, et après la section outils_cli : rea a besoin du paquet npm rea-agents, build123d-mcp a besoin de uv.
+Ne jamais écrire de clé, de token ni de valeur secrète. L'utilisateur définit lui-même chaque valeur marquée <DEFINIR_TOI_MEME_...>.
+<NPM_GLOBAL> = la sortie de la commande npm root -g.
+claude mcp add --scope user rea -- node "<NPM_GLOBAL>/rea-agents/scripts/rea.mjs" mcp
 claude mcp add --scope user pzfreo-build123d-mcp -- uvx "build123d-mcp"
-À faire à la main :
-- kicad : était déclaré dans le .mcp.json d'un projet (scope project). Dans le dossier du projet KiCad, lancer : claude mcp add --scope project kicad -- uvx "kicad-mcp-pro" --profile "agent_full" --mode "experimental" --experimental
-- kicad-mixelpixx : serveur Node compilé localement sur l'ancien PC, source inconnue. Variables à définir moi-même : KICAD_MCP_OPERATING_MODE=<DEFINIR_TOI_MEME_KICAD_MCP_OPERATING_MODE>, USERPROFILE=<DEFINIR_TOI_MEME_USERPROFILE>.
-MCP fournis par les plugins (rien à ajouter, ils arrivent avec le plugin) : figma, 21st, cloudflare, stripe, mods (mod-finder).
-Se connecter manuellement (via /mcp dans Claude Code) : figma, stripe, 21st.
-Connecteurs claude.ai : se reconnecter manuellement sur claude.ai à chacun des connecteurs de mon compte, puis vérifier qu'ils apparaissent dans claude mcp list.
+Seulement si l'extra "Serveur MCP KiCad" est choisi :
+claude mcp add --scope user kicad -- uvx "kicad-mcp-pro" --profile "agent_full" --mode "experimental" --experimental
+Les plugins figma, 21st, cloudflare, stripe et mod-finder apportent leur propre serveur MCP : rien à ajouter. figma, stripe et 21st demandent une connexion : l'utilisateur la fait lui-même avec /mcp dans Claude Code.
+Les connecteurs claude.ai (messagerie, stockage, etc.) dépendent du compte de chacun : l'utilisateur les connecte lui-même sur claude.ai s'il en veut.
 </mcp>
 
 <outils_cli>
-Outils Python : uniquement via uv tool, jamais pip dans le Python global.
-Agent Reach, méthode officielle (docs/install.md du dépôt Panniantong/Agent-Reach). Ne pas installer le paquet PyPI "agent-reach" : ce n'est pas le même projet.
+Seulement si "Outils en ligne de commande" est choisi. Outils Python : uniquement via uv tool, jamais pip dans le Python du système.
+Si "Dernières versions" est choisi : enlève les numéros de version (==x ou @x) des commandes ci-dessous.
+Agent Reach, méthode officielle (docs/install.md du dépôt Panniantong/Agent-Reach). Le paquet PyPI "agent-reach" n'est pas ce projet : ne l'installe pas.
 uv tool install "https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip"
 agent-reach setup
-Si agent-reach est introuvable après installation : uv tool update-shell, puis rouvrir le terminal.
-Autres outils uv (versions de l'ancien PC) :
 uv tool install "graphifyy==0.9.92"
 uv tool install "powerpoint-mcp==0.0.27" --with "mcp<2"
-uv tool install "openai-whisper==20250625" --with "torch==2.15.0+cu132"
-Paquets npm globaux (versions de l'ancien PC) :
+Whisper, si pas de carte NVIDIA :
+uv tool install "openai-whisper==20250625"
+Whisper, si carte NVIDIA : la version de référence utilise torch==2.15.0+cu132. Vérifie sur pytorch.org l'index CUDA officiel qui correspond au pilote de l'utilisateur, puis installe openai-whisper==20250625 avec ce torch via uv tool install --with et --index.
+uv tool update-shell
 npm install -g "ccstatusline@2.2.34" "ccusage@20.0.51" "rea-agents@6.9.0"
-HyperFrames se lance via npx : rien à installer.
+Seulement si l'extra "Outils npm web et cloud" est choisi :
+npm install -g "wrangler@4.131.1" "pnpm@11.22.0"
+Seulement si l'extra "Outils npm divers" est choisi :
+npm install -g "tweakcc@4.3.3" "yo@7.0.1" "generator-code@1.12.0"
+HyperFrames se lance avec npx : rien à installer.
 </outils_cli>
 
 <reglages_manuels>
-Ces points ne s'installent pas par commande. Liste-les dans le rapport, je les fais moi-même :
-- Clés API : google_ai_api_key pour banana-claude, GEMINI_API_KEY. Je les définis moi-même, tu ne les écris nulle part.
-- Statusline : configurer ccstatusline comme statusLine dans %USERPROFILE%\.claude\settings.json.
-- token-goat : il n'apparaissait pas dans uv tool list sur l'ancien PC le 2026-12-02. Ses hooks se réinstallent via token-goat lui-même, une fois l'outil installé.
-- PATH utilisateur : %USERPROFILE%\.local\bin et C:\Program Files\Git\bin en tête.
-- torch 2.15.0+cu132 (whisper) vient de l'index CUDA de PyTorch : si l'installation échoue, note l'erreur exacte.
-- Claude Animation Base : copier son dossier depuis l'ancien PC.
-- Autres paquets npm globaux présents sur l'ancien PC, à réinstaller seulement si j'en ai besoin : @expo/ngrok@4.1.3, @gitlawb/openclaude@0.1.7, expo-cli@6.3.12, generator-code@1.12.0, omniroute@3.8.50, pnpm@11.22.0, tweakcc@4.3.3, wrangler@4.131.1, yo@7.0.1.
+Ces points ne s'installent pas par commande. Liste-les dans le rapport, l'utilisateur les fait lui-même :
+- Clés API : banana-claude a besoin d'une clé Google AI (google_ai_api_key ou GEMINI_API_KEY, selon la doc du plugin). L'utilisateur la crée et la définit lui-même. Tu ne l'écris nulle part.
+- Barre de statut : lancer ccstatusline (ou npx -y "ccstatusline@latest") et suivre son assistant pour l'activer dans Claude Code.
+- PATH : le dossier des outils uv doit être dans le PATH (uv tool update-shell s'en charge, puis rouvrir le terminal). Sous Windows, Git doit aussi être dans le PATH.
+- Connexions : /mcp pour figma, stripe et 21st, et compte claude.ai pour les skills et connecteurs liés au compte.
 </reglages_manuels>
 
 <verification>
-Relance et compare avec les listes attendues de ce prompt :
-claude plugin list
+Relance ces commandes et compare avec ce qui était prévu selon les choix de l'utilisateur :
 claude plugin marketplace list
+claude plugin list
 claude mcp list
 uv tool list
 npm ls -g --depth=0
-Attendu : 20 marketplaces, 37 plugins activés, MCP rea et pzfreo-build123d-mcp présents, 4 outils uv, ccstatusline, ccusage et rea-agents dans npm.
 Télécharge https://raw.githubusercontent.com/zoltex999/my-skills/main/skills.txt et lis le total sur sa ligne 1.
-Compte les skills installés (champ name du frontmatter de chaque SKILL.md des plugins, de %USERPROFILE%\.claude\skills\ et des skills synced) et compare avec ce total. Explique chaque écart sans forcer de chiffre.
+Compte les skills installés : champ name du frontmatter de chaque SKILL.md des plugins installés et de <DOSSIER_CLAUDE>/skills. Compare avec le total de référence.
+Explique chaque écart sans forcer de chiffre : catégories non choisies, skills sans source publique, skills liés au compte claude.ai, versions différentes, extras d'exemple.
 </verification>
 
 <rapport>
 À la fin, affiche :
-- Ce qui est installé, par catégorie, avec les nombres réels.
+- Le système et le shell détectés, et les choix de l'utilisateur.
+- Ce qui est installé, par catégorie, avec les nombres réels, et ce qui était déjà présent.
 - Ce qui a échoué, avec la commande et l'erreur exacte.
-- La liste "à faire à la main" complète : skills sans source, MCP manuels, connexions de comptes, réglages manuels.
+- La liste "à faire à la main" : réglages manuels, connexions, skills non installés et pourquoi.
 </rapport>
 
 <interdits>
-- Ne jamais installer quoi que ce soit dans le Python global (pas de pip, pas de pip install --user).
+- Ne jamais installer quoi que ce soit dans le Python du système (pas de pip, pas de pip install --user).
 - Ne jamais écrire de clé, token, mot de passe ou secret dans un fichier ou une commande.
 - Ne jamais lancer claude avec --dangerously-skip-permissions.
-- Me demander avant toute commande qui redémarre le PC ou ferme des programmes.
+- Ne jamais lancer de commande avec les droits administrateur (sudo, terminal administrateur) sans le demander d'abord.
+- Demander avant toute commande qui redémarre l'ordinateur ou ferme des programmes.
 - Si une même commande échoue 3 fois de suite : arrête-toi, montre l'erreur exacte et propose une solution.
 </interdits>
