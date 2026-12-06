@@ -108,6 +108,25 @@ Licence : onetake est sous licence PolyForm Noncommercial, usage non commercial 
 Les autres skills de la ligne "manuels" de skills.txt n'ont pas de source publique connue. Pour chacun, cherche sur le web une source officielle (dépôt GitHub de l'auteur). Présente les sources trouvées dans un seul AskUserQuestion à choix multiple, et n'installe que celles que l'utilisateur coche. N'installe jamais un skill depuis une source non officielle ou douteuse.
 </skills_manuels>
 
+<skills_blender>
+Seulement si "Skills hors plugins" est choisi. Ces skills Blender sont listés sur les lignes "github:..." de skills.txt. Ils servent avec un serveur MCP Blender, que ce prompt n'installe pas.
+1. Clone ces 3 dépôts dans un dossier temporaire (pas dans <DOSSIER_CLAUDE>) :
+git clone --depth 1 "https://github.com/RobLe3/cc-blender-skill.git" "<TEMP>/cc-blender-skill"
+git clone --depth 1 "https://github.com/arjun988/blender-skills.git" "<TEMP>/arjun988-blender-skills"
+git clone --depth 1 "https://github.com/kevinbadi/blender-skills.git" "<TEMP>/kevinbadi-blender-skills"
+2. Copie dans <DOSSIER_CLAUDE>/skills/ chaque dossier de skill listé sur la ligne correspondante de skills.txt, et seulement ceux-là :
+- RobLe3/cc-blender-skill : les dossiers de <TEMP>/cc-blender-skill/plugin/skills/. N'installe pas le plugin et ne lance pas pip.
+- arjun988/blender-skills : les dossiers de <TEMP>/arjun988-blender-skills/.claude/skills/, plus le dossier partagé references/ de ce même endroit (les skills y renvoient par ../references/). N'installe pas le plugin ni sa marketplace : elle ajouterait un serveur MCP Blender lancé par uvx.
+- kevinbadi/blender-skills : les dossiers de <TEMP>/kevinbadi-blender-skills/. Copie product-polish sous le nom blender-product-polish et threejs-export sous le nom blender-threejs-export (nom de leur frontmatter).
+3. Si un dossier de destination existe déjà, ne l'écrase pas : note "déjà présent".
+4. Ne copie jamais ces skills, refusés à l'audit :
+- wireframe-to-3d (RobLe3) : son SKILL.md fait lancer pip install à l'exécution.
+- blender-toolkit (kevinbadi) : demande d'exécuter des scripts sans les lire, et dépend d'un hook qui installe des paquets ; ses fichiers sont absents.
+- blender-mcp (vladmdgolam/agent-skills) : utilise npx et npm install -g à l'exécution.
+5. Supprime le dossier temporaire à la fin.
+Note pour l'utilisateur : image-to-3d et multi-image-to-3d demandent une clé Meshy (variable MESHY_API_KEY), qu'il configure lui-même.
+</skills_blender>
+
 <skills_synced>
 Seulement si "Plugins et marketplaces" est choisi. Ces skills sont listés sur la ligne "synced-claude.ai" de skills.txt. Ils ont une source publique :
 claude plugin install "ecc@ecc"
