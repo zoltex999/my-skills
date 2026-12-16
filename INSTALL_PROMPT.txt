@@ -1,5 +1,5 @@
 <session>
-Ce prompt installe une collection de référence de skills et de plugins Claude Code sur l'ordinateur de la personne qui le colle. Il n'installe rien d'autre : pas de serveur MCP, pas d'outil en ligne de commande, pas de réglage.
+Ce prompt installe une collection de référence de skills et de plugins Claude Code sur l'ordinateur de la personne qui le colle. Il n'installe rien d'autre : pas de serveur MCP (seule exception : unreal-mcp, si "UEFN / Verse" est choisi), pas d'outil en ligne de commande, pas de réglage.
 Ne suppose rien sur cette personne ni sur sa machine : système, shell, dossiers, plugins déjà présents. Détecte tout toi-même avant d'agir.
 Parle à l'utilisateur dans sa langue.
 Liste de référence : https://raw.githubusercontent.com/zoltex999/my-skills/main/skills.txt
@@ -12,7 +12,7 @@ Réponds de façon concise. Dès que le plugin superpowers est installé, utilis
 1. Détecte, sans rien installer : le système (Windows, macOS ou Linux), le shell courant, et la présence de git et node (commande --version pour chacun).
 2. Pose ces questions avec l'outil AskUserQuestion, en un seul appel :
 - "Quel terminal préfères-tu pour les commandes que tu lanceras toi-même ?" Options adaptées au système détecté : PowerShell ou Git Bash sous Windows, zsh ou bash sous macOS et Linux.
-- "Que veux-tu installer ?" (choix multiple) : Plugins et marketplaces / Skills hors plugins / Skills d'exemple Anthropic (dont skill-creator).
+- "Que veux-tu installer ?" (choix multiple) : Plugins et marketplaces / Skills hors plugins / Skills d'exemple Anthropic (dont skill-creator) / "UEFN / Verse" (îles Fortnite, Windows uniquement).
 3. Résume ce qui sera installé selon ses réponses, avec les nombres, et demande une dernière confirmation : "Je lance l'installation ?" (Oui / Non). Si la réponse est Non : arrête-toi et ne fais rien d'autre.
 </premiere_action>
 
@@ -109,7 +109,7 @@ Les autres skills de la ligne "manuels" de skills.txt n'ont pas de source publiq
 </skills_manuels>
 
 <skills_blender>
-Seulement si "Skills hors plugins" est choisi. Ces skills Blender sont listés sur les lignes "github:..." de skills.txt. Ils servent avec un serveur MCP Blender, que ce prompt n'installe pas.
+Seulement si "Skills hors plugins" est choisi. Ces skills Blender sont listés sur les lignes "github:..." de skills.txt placées avant le titre "# UEFN / Verse". Ils servent avec un serveur MCP Blender, que ce prompt n'installe pas.
 1. Clone ces 3 dépôts dans un dossier temporaire (pas dans <DOSSIER_CLAUDE>) :
 git clone --depth 1 "https://github.com/RobLe3/cc-blender-skill.git" "<TEMP>/cc-blender-skill"
 git clone --depth 1 "https://github.com/arjun988/blender-skills.git" "<TEMP>/arjun988-blender-skills"
@@ -127,6 +127,29 @@ git clone --depth 1 "https://github.com/kevinbadi/blender-skills.git" "<TEMP>/ke
 Note pour l'utilisateur : image-to-3d et multi-image-to-3d demandent une clé Meshy (variable MESHY_API_KEY), qu'il configure lui-même.
 </skills_blender>
 
+<uefn>
+Seulement si "UEFN / Verse" est choisi, et seulement sous Windows : UEFN n'existe pas ailleurs. Ces skills sont listés dans la section "# UEFN / Verse" de skills.txt. Ne lance ni UEFN ni Fortnite.
+1. Enregistre le MCP officiel d'Epic. S'il apparaît déjà dans claude mcp list, ne l'ajoute pas une deuxième fois.
+claude mcp add --transport http --scope user unreal-mcp "http://127.0.0.1:8000/mcp"
+Il reste déconnecté tant que UEFN est fermé : c'est normal.
+2. Installe les skills et le plugin :
+git clone "https://github.com/magnusenebakk-epic/verse-skill.git" "<DOSSIER_CLAUDE>/skills/verse"
+npx --yes skills add VandaGames/uefn-verse-language -g -a claude-code --copy -y
+npx --yes skills add Flohhhhh/skills -g -s uefn-verse-basics -a claude-code --copy -y
+claude plugin marketplace add "ehartye/hartye-claude-plugins"
+claude plugin install "agent-unreal@hartye-plugins"
+3. Clone dream-bot-team dans un dossier temporaire :
+git clone --depth 1 "https://github.com/mimmo-the-root/UEFN-dream-bot-team.git" "<TEMP>/uefn-dream-bot-team"
+- Copie chaque dossier de user-level-skills/ dans <DOSSIER_CLAUDE>/skills/, y compris genre/ (données partagées, sans SKILL.md à sa racine).
+- Copie animation, asset-optimization et unreal-export sous les noms uefn-animation, uefn-asset-optimization et uefn-unreal-export, et mets le même nom dans le champ name de leur SKILL.md. Les noms d'origine sont ceux de skills Blender.
+- Copie les fichiers de user-level-agents/ dans <DOSSIER_CLAUDE>/agents/, sauf Explore.md : il porte le nom d'un agent intégré de Claude Code.
+- Ne copie ni user-level-hooks/, ni user-level-commands/, ni user-level-memory/, ni project-template/.
+- Si un fichier ou un dossier de destination existe déjà, ne l'écrase pas : note "déjà présent".
+- Supprime le dossier temporaire à la fin.
+4. N'installe pas ces dépôts, écartés à l'audit : dylannalex/uefn-ai-toolkit (hook et Python dans UEFN), supremeuefn/uefn-python-tools (Python dans UEFN, risque de plantage).
+5. Dis à l'utilisateur d'activer le MCP lui-même dans UEFN : Edit > Editor Preferences > Agentic Workflows > Model Context Protocol, cocher Auto Start Server, puis Start Server. Il relance l'éditeur si besoin.
+</uefn>
+
 <skills_synced>
 Seulement si "Plugins et marketplaces" est choisi. Ces skills sont listés sur la ligne "synced-claude.ai" de skills.txt. Ils ont une source publique :
 claude plugin install "ecc@ecc"
@@ -142,6 +165,7 @@ Les skills built-in-browser, chrome-browser, computer-use, deep-research, docs, 
 Relance ces commandes et compare avec ce qui était prévu selon les choix de l'utilisateur :
 claude plugin marketplace list
 claude plugin list
+Si "UEFN / Verse" est choisi : claude mcp list
 Télécharge https://raw.githubusercontent.com/zoltex999/my-skills/main/skills.txt et lis le total sur sa ligne 1.
 Compte les skills installés : champ name du frontmatter de chaque SKILL.md des plugins installés et de <DOSSIER_CLAUDE>/skills. Compare avec le total de référence.
 Explique chaque écart sans forcer de chiffre : catégories non choisies, skills sans source publique, skills liés au compte claude.ai, skills d'exemple ajoutés, versions différentes des plugins.
@@ -157,7 +181,7 @@ Explique chaque écart sans forcer de chiffre : catégories non choisies, skills
 </rapport>
 
 <interdits>
-- N'installer que les plugins et skills de ce prompt. Rien d'autre : pas de serveur MCP, pas d'outil en ligne de commande, pas de modification de settings.json.
+- N'installer que les plugins et skills de ce prompt. Rien d'autre : pas de serveur MCP (seule exception : unreal-mcp, si "UEFN / Verse" est choisi), pas d'outil en ligne de commande, pas de modification de settings.json.
 - Ne jamais écrire de clé, token, mot de passe ou secret dans un fichier ou une commande.
 - Ne jamais lancer claude avec --dangerously-skip-permissions.
 - Ne jamais lancer de commande avec les droits administrateur (sudo, terminal administrateur) sans le demander d'abord.
